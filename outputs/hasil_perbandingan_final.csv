@@ -1,0 +1,12 @@
+Eksperimen,Target,R2,Catatan
+"PAPER — MLR 11 cuaca (in-sample, semua data)",gen_kw,0.015,dilaporkan paper
+PAPER — Polynomial regression,gen_kw,0.0188,dilaporkan paper
+REPLIKASI — MLR 11 cuaca (in-sample),gen_kw,0.0165,data per jam; sama dengan paper
+REPLIKASI — Poly deg-2 (in-sample),gen_kw,0.0204,tafsiran derajat 2
+"A1 Cuaca saja — Ridge (default, test)",gen_kw,-0.1202,test kronologis 20%
+"A2 Cuaca+Waktu+Surya — Ridge (default, test)",gen_kw,0.5098,test kronologis 20%
+"A3 A2+Lag generasi — ExtraTrees (default, test)",gen_kw,0.8895,test kronologis 20%
+"A2 Cuaca+Waktu+Surya — ExtraTrees (tuned, test)",gen_kw,0.568,R2 siang=0.372
+"A3 A2+Lag generasi — HistGB (tuned, test)",gen_kw,0.8965,R2 siang=0.850
+"B1 Cuaca+Waktu — RandomForest (tuned, test)",use_kw,0.0869,RMSE=0.461 kW
+"B2 B1+Lag beban — LightGBM (tuned, test)",use_kw,0.5632,RMSE=0.319 kW

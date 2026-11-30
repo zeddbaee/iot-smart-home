@@ -1,0 +1,19 @@
+,nilai
+jam_simulasi,1647.0
+R2_gen (streaming),0.8859646179469225
+MAE_gen_kW,0.014848180998723638
+R2_use (streaming),0.5615875084089037
+MAE_use_kW,0.21494708854420685
+jam_mode_peak,298.0
+jam_mode_offpeak,222.0
+jam_relay_OFF,298.0
+jumlah_alert,48.0
+puncak_beban_grid_tanpa_baterai_kW,3.714040277816667
+puncak_beban_grid_dengan_baterai_kW,3.552907777783333
+P95_beban_grid_tanpa_baterai_kW,1.6724128611349998
+P95_beban_grid_dengan_baterai_kW,1.5029522297611664
+jam_beban_grid_di_atas_ambang_peak_tanpa_baterai,332.0
+jam_beban_grid_di_atas_ambang_peak_dengan_baterai,279.0
+energi_grid_tanpa_baterai_kWh,1258.3930377687834
+energi_grid_dengan_baterai_kWh,1262.5468122499394
+energi_ekspor_akibat_baterai_kWh,10.978393706281768

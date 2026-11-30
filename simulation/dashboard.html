@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Simulasi IoT Smart Home</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233A4EFB'/%3E%3Cpath d='M36 8 18 36h12l-4 20 20-30H34z' fill='%23E3FF3B'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Google+Sans+Flex:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="/chart.umd.js"></script>
+    <style>
+      :root {
+        --blue: #3a4efb;
+        --sky: #33a4fa;
+        --lime: #e3ff3b;
+        --navy: #252943;
+        --mist: #dee0ed;
+        --bg: #f4f5fa;
+        --card: #fff;
+        --mut: #6a7090;
+        --red: #f0475b;
+        --head: "Sora", system-ui, sans-serif;
+        --body:
+          "Google Sans", "Google Sans Flex", "DM Sans", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--navy);
+        font: 14px/1.5 var(--body);
+      }
+      h1,
+      h2,
+      h3,
+      .big {
+        font-family: var(--head);
+      }
+      .wrap {
+        max-width: 1280px;
+        margin: auto;
+        padding: 16px;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        padding: 28px 30px;
+        color: #fff;
+        background: linear-gradient(120deg, var(--blue) 0%, var(--sky) 100%);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .hero:before,
+      .hero:after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: #ffffff1f;
+      }
+      .hero:before {
+        width: 220px;
+        height: 220px;
+        right: -50px;
+        top: -90px;
+      }
+      .hero:after {
+        width: 120px;
+        height: 120px;
+        right: 230px;
+        bottom: -60px;
+      }
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(26px, 4vw, 40px);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .tag {
+        margin-top: 8px;
+        font-weight: 500;
+        font-size: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .tag b {
+        background: var(--lime);
+        color: var(--navy);
+        border-radius: 99px;
+        padding: 2px 12px;
+        font-family: var(--head);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .ctl {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .ctl .clock {
+        background: #ffffff2e;
+        border-radius: 99px;
+        padding: 6px 14px;
+        font-weight: 500;
+      }
+      button,
+      select {
+        font: 500 13px var(--body);
+        border: 0;
+        border-radius: 99px;
+        padding: 8px 16px;
+        cursor: pointer;
+        background: #fff;
+        color: var(--navy);
+      }
+      button.pri {
+        background: var(--lime);
+      }
+      button:hover,
+      select:hover {
+        filter: brightness(0.96);
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .c {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow:
+          0 1px 0 #0000000a,
+          0 6px 20px #2529430d;
+      }
+      .c h2 {
+        font-size: 14px;
+        margin: 0 0 12px;
+        color: var(--mut);
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .s3 {
+        grid-column: span 3;
+      }
+      .s4 {
+        grid-column: span 4;
+      }
+      .s6 {
+        grid-column: span 6;
+      }
+      .s8 {
+        grid-column: span 8;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .stack .c {
+        flex: 1;
+      }
+      .rows {
+        display: grid;
+        grid-template-columns: max-content 64px;
+        gap: 10px 16px;
+        align-items: center;
+      }
+      .rows .chip {
+        text-align: center;
+      }
+      .big.sm {
+        font-size: 30px;
+      }
+      .big.sm small {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .s12 {
+        grid-column: span 12;
+      }
+      @media (max-width: 960px) {
+        .s3 {
+          grid-column: span 6;
+        }
+        .s4,
+        .s6,
+        .s8 {
+          grid-column: span 12;
+        }
+      }
+      @media (max-width: 560px) {
+        .s3 {
+          grid-column: span 12;
+        }
+      }
+      .big {
+        font-size: 44px;
+        font-weight: 600;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .big small {
+        font-size: 18px;
+        color: var(--mut);
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .mut {
+        color: var(--mut);
+        font-size: 12px;
+      }
+      .kpi.dark {
+        background: var(--navy);
+        color: #fff;
+      }
+      .kpi.dark h2,
+      .kpi.dark .mut {
+        color: #b9bedb;
+      }
+      .chip {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 99px;
+        font: 600 13px var(--head);
+      }
+      .chip.lg {
+        font-size: 26px;
+        padding: 8px 24px;
+        line-height: 1.2;
+      }
+      .chip.peak {
+        background: var(--red);
+        color: #fff;
+      }
+      .chip.offpeak {
+        background: var(--lime);
+        color: var(--navy);
+      }
+      .chip.normal {
+        background: var(--mist);
+        color: var(--navy);
+      }
+      .chip.on {
+        background: var(--lime);
+        color: var(--navy);
+      }
+      .chip.off {
+        background: var(--red);
+        color: #fff;
+      }
+      .chip.ok {
+        background: var(--mist);
+        color: var(--navy);
+      }
+      .chip.warn {
+        background: var(--red);
+        color: #fff;
+      }
+      .bar {
+        height: 14px;
+        background: var(--mist);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 12px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--blue), var(--sky));
+        border-radius: 99px;
+        transition: width 0.4s;
+      }
+      canvas {
+        max-height: 270px;
+      }
+      .lg-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 0 0 12px;
+      }
+      .lg-i {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        color: var(--navy);
+      }
+      .lg-i i {
+        display: inline-block;
+        width: 18px;
+        height: 0;
+        border-top: 3px solid;
+        border-radius: 2px;
+      }
+      .lg-i i.d {
+        border-top-style: dashed;
+      }
+      ul.al {
+        margin: 0;
+        padding: 0 6px 0 0;
+        list-style: none;
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      .alc {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .alc h2 b {
+        color: var(--blue);
+      }
+      ul.al::-webkit-scrollbar {
+        width: 6px;
+      }
+      ul.al::-webkit-scrollbar-thumb {
+        background: var(--mist);
+        border-radius: 99px;
+      }
+      ul.al li {
+        padding: 6px 0;
+        border-bottom: 1px solid var(--mist);
+        font-size: 12.5px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      ul.al li:last-child {
+        border: 0;
+      }
+      .tp {
+        margin-top: 10px;
+        font-size: 11px;
+        min-height: 32px;
+        line-height: 1.5;
+      }
+      .tp b {
+        color: var(--lime);
+        font-weight: 600;
+      }
+      .pg {
+        height: 8px;
+        background: #ffffff26;
+        border-radius: 99px;
+        margin-top: 12px;
+        overflow: hidden;
+      }
+      .pg i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--lime);
+        border-radius: 99px;
+      }
+      .notes h3 {
+        font-size: 15px;
+        margin: 0 0 4px;
+      }
+      .notes p {
+        margin: 0 0 10px;
+        color: var(--mut);
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 960px) {
+        .grid3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .box {
+        border-radius: 14px;
+        padding: 14px;
+        background: var(--bg);
+      }
+      .box .chip {
+        margin-bottom: 8px;
+      }
+      .box p {
+        margin: 0;
+        color: var(--navy);
+        font-size: 13px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--mist);
+        vertical-align: top;
+      }
+      th {
+        font: 600 12px var(--head);
+        color: var(--mut);
+      }
+      code {
+        background: var(--mist);
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: 12px;
+      }
+      footer {
+        text-align: center;
+        color: var(--mut);
+        font-size: 12px;
+        padding: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <h1>Simulasi IoT Smart Home</h1>
+          <div class="tag">
+            <b>KAFKA-LIKE</b><span>|</span
+            ><span>Sensor → Broker → Prediksi → Aktuator → DB</span>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="clock" id="clock">Menunggu data…</span
+          ><button class="pri" id="pp">⏸ Pause</button>
+          <select id="sp">
+            <option value="1">0.5×</option>
+            <option value="0.5" selected>1×</option>
+            <option value="0.15">3×</option>
+            <option value="0.03">15×</option></select
+          ><button id="rs">↺ Reset</button>
+        </div>
+      </section>
+      <main>
+        <div class="c s3 kpi">
+          <h2>Konsumsi Listrik</h2>
+          <div class="big"><span id="use">–</span> <small>kW</small></div>
+          <div class="mut">Prediksi <b id="puse">–</b> kW</div>
+        </div>
+        <div class="c s3 kpi">
+          <h2>Generasi Surya</h2>
+          <div class="big"><span id="gen">–</span> <small>kW</small></div>
+          <div class="mut">Prediksi <b id="pgen">–</b> kW</div>
+        </div>
+        <div class="c s3 kpi">
+          <h2>Mode Kontrol Saat Ini</h2>
+          <span class="chip lg normal" id="mode">–</span>
+          <div class="mut" style="margin-top: 10px">
+            Beban grid prediksi <b id="pnet">–</b> kW
+          </div>
+        </div>
+        <div class="c s3 kpi dark">
+          <h2>Progres Simulasi</h2>
+          <div class="big sm" id="prog">
+            0 <small style="color: #b9bedb">jam</small>
+          </div>
+          <div class="pg"><i id="pgbar"></i></div>
+          <div class="mut tp" id="topics"></div>
+        </div>
+
+        <div class="c s6">
+          <h2>Konsumsi &amp; Generasi: Aktual vs Prediksi</h2>
+          <div class="lg-row" id="lg1"></div>
+          <canvas id="c1"></canvas>
+        </div>
+        <div class="c s6">
+          <h2>Beban Grid: Dengan vs Tanpa Baterai</h2>
+          <div class="lg-row" id="lg2"></div>
+          <canvas id="c2"></canvas>
+        </div>
+
+        <div class="s4 stack">
+          <div class="c">
+            <h2>Aktuator 1 · Baterai 5 kWh</h2>
+            <div class="big sm"><span id="soc">–</span> <small>kWh</small></div>
+            <div class="mut" id="bkw">Idle</div>
+            <div class="bar"><i id="socbar"></i></div>
+          </div>
+          <div class="c">
+            <h2>Aktuator 2 &amp; 3 · Relay dan LED</h2>
+            <div class="rows">
+              <span>Relay beban tertunda</span
+              ><span class="chip on" id="relay">–</span><span>LED alert</span
+              ><span class="chip ok" id="led">–</span>
+            </div>
+            <div class="mut" style="margin-top: 12px">
+              Relay OFF saat mode <b>Peak</b>. LED menyala WARN sampai jam
+              berikutnya setelah anomali.
+            </div>
+          </div>
+        </div>
+        <div class="c s8 alc">
+          <h2>Riwayat Alert Anomali <b id="alcount"></b></h2>
+          <ul class="al" id="al">
+            <li class="mut">Belum ada</li>
+          </ul>
+        </div>
+
+        <div class="c s12 notes">
+          <h2>Catatan: Cara Membaca Dashboard</h2>
+          <h3>Mode Kontrol</h3>
+          <p>
+            Dipilih tiap jam dari <b>prediksi beban grid</b> = prediksi konsumsi
+            − prediksi generasi (sebelum data aktual tiba). Ambang dihitung dari
+            data latih: Peak = kuantil 80%, Off-peak = kuantil 30%.
+          </p>
+          <div class="grid3">
+            <div class="box">
+              <span class="chip peak">Peak</span>
+              <p>
+                Beban grid prediksi ≥ <b id="t1">–</b> kW. Baterai
+                <b>menyuplai</b> rumah untuk memangkas kelebihan di atas ambang,
+                dan relay beban tertunda (mesin cuci, EV, dsb.)
+                <b>dimatikan</b>.
+              </p>
+            </div>
+            <div class="box">
+              <span class="chip normal">Normal</span>
+              <p>
+                Beban di antara kedua ambang. Relay ON. Baterai mengisi bila
+                masih ada ruang di bawah ambang tengah (<b id="t3">–</b> kW),
+                jika tidak idle.
+              </p>
+            </div>
+            <div class="box">
+              <span class="chip offpeak">Off-peak</span>
+              <p>
+                Beban grid prediksi ≤ <b id="t2">–</b> kW. Waktu terbaik mengisi
+                baterai (laju maks 2 kW, efisiensi 92%), relay ON.
+              </p>
+            </div>
+          </div>
+          <h3 style="margin-top: 18px">
+            Jenis Alert (Deteksi Anomali dari Residual Aktual − Prediksi)
+          </h3>
+          <table>
+            <tr>
+              <th>Tipe</th>
+              <th>Arti</th>
+            </tr>
+            <tr>
+              <td><code>use_spike</code> / <code>use_drop</code></td>
+              <td>
+                Konsumsi aktual menyimpang &gt; 3σ di atas / di bawah prediksi
+                (mis. perangkat berdaya besar menyala mendadak).
+              </td>
+            </tr>
+            <tr>
+              <td><code>gen_deviation</code></td>
+              <td>
+                Generasi surya menyimpang &gt; 3σ dari prediksi, biasanya akibat
+                awan yang tidak tertangkap data cuaca per jam.
+              </td>
+            </tr>
+            <tr>
+              <td><code>gen_zero_daylight</code></td>
+              <td>
+                Siang hari (elevasi matahari &gt; 10°) dan prediksi &gt; 0,05
+                kW, tetapi generasi aktual ≈ 0: indikasi inverter atau panel
+                terhalang.
+              </td>
+            </tr>
+          </table>
+          <h3 style="margin-top: 18px">
+            Alur &amp; Hal Lain yang Perlu Diketahui
+          </h3>
+          <table>
+            <tr>
+              <td style="width: 190px"><b>Urutan per jam</b></td>
+              <td>
+                cuaca jam t masuk → prediksi memakai lag ≤ t−1 → perintah
+                aktuator → meter aktual jam t masuk → residual &amp; alert →
+                semua pesan disimpan ke SQLite.
+              </td>
+            </tr>
+            <tr>
+              <td><b>Topik broker</b></td>
+              <td>
+                <code>sensor.weather</code>, <code>sensor.meter</code>,
+                <code>processed.forecast</code>,
+                <code>processed.residual</code>, <code>processed.alert</code>,
+                <code>control.command</code>, <code>actuator.state</code>. Tiap
+                consumer group (processor, actuator, db-sink) punya offset
+                sendiri seperti Kafka.
+              </td>
+            </tr>
+            <tr>
+              <td><b>Data &amp; model</b></td>
+              <td>
+                Replay dataset HomeC per jam (periode test 20% akhir, Okt–Des
+                2016). Model HistGradientBoosting dilatih di 80% awal; waktu
+                ditampilkan dalam UTC.
+              </td>
+            </tr>
+            <tr>
+              <td><b>Keterbatasan</b></td>
+              <td>
+                Baterai, relay, dan LED adalah aktuator virtual dengan parameter
+                asumsi. Cuaca jam yang diprediksi dianggap tersedia. Lonjakan
+                beban mendadak sulit diprediksi sehingga puncak maksimum jarang
+                turun.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </main>
+      <footer>
+        Simulasi IoT Smart Home · data HomeC · hasil disimpan di
+        <code>iot_dashboard.db</code> · UI v3.3
+      </footer>
+    </div>
+    <script>
+      const V = (n) =>
+          getComputedStyle(document.documentElement).getPropertyValue(n).trim(),
+        $ = (id) => document.getElementById(id);
+      Chart.defaults.font.family =
+        "'Google Sans','Google Sans Flex','DM Sans',system-ui,sans-serif";
+      Chart.defaults.color = V("--mut");
+      const mk = (id, ds) =>
+        new Chart($(id), {
+          type: "line",
+          data: { labels: [], datasets: ds },
+          options: {
+            animation: false,
+            responsive: true,
+            pointRadius: 0,
+            borderWidth: 1.8,
+            interaction: { mode: "index", intersect: false },
+            scales: {
+              x: { ticks: { maxTicksLimit: 6 }, grid: { display: false } },
+              y: {
+                title: { display: true, text: "kW" },
+                grid: { color: V("--mist") },
+              },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+      const d = (l, c, x = {}) => ({
+        label: l,
+        data: [],
+        borderColor: c,
+        ...x,
+      });
+      const c1 = mk("c1", [
+        d("Konsumsi aktual", V("--navy")),
+        d("Konsumsi prediksi", V("--blue"), { borderDash: [5, 3] }),
+        d("Generasi aktual", V("--sky"), { borderWidth: 2.2 }),
+        d("Generasi prediksi", "#9aa3d6", { borderDash: [5, 3] }),
+      ]);
+      const c2 = mk("c2", [
+        d("Tanpa baterai", "#aab0cc"),
+        d("Dengan baterai", V("--blue"), {
+          borderWidth: 2.2,
+          fill: true,
+          backgroundColor: "#3A4EFB14",
+        }),
+      ]);
+      const legend = (el, c) =>
+        ($(el).innerHTML = c.data.datasets
+          .map(
+            (x) =>
+              `<span class="lg-i"><i class="${x.borderDash ? "d" : ""}" style="border-color:${x.borderColor}"></i>${x.label}</span>`,
+          )
+          .join(""));
+      legend("lg1", c1);
+      legend("lg2", c2);
+      const MODE = { peak: "Peak", normal: "Normal", offpeak: "Off-peak" },
+        cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+      let paused = false;
+      const q = (p) => fetch("/api/ctrl?" + p);
+      $("pp").onclick = () => {
+        paused = !paused;
+        q("paused=" + (paused ? 1 : 0));
+        $("pp").textContent = paused ? "▶ Lanjut" : "⏸ Pause";
+      };
+      $("sp").onchange = () => q("speed=" + $("sp").value);
+      $("rs").onclick = () => {
+        q("reset=1");
+        paused = false;
+        $("pp").textContent = "⏸ Pause";
+      };
+      const f = (v) => (v == null ? "–" : v.toFixed(2));
+      async function tick() {
+        try {
+          const r = await (await fetch("/api/state")).json();
+          const h = r.hist,
+            l = h[h.length - 1];
+          $("prog").innerHTML =
+            r.k + " / " + r.total + ' <small style="color:#b9bedb">jam</small>';
+          $("pgbar").style.width = (r.k / r.total) * 100 + "%";
+          const tot = Object.values(r.topics).reduce((a, b) => a + b, 0),
+            lag = Object.values(r.lag).reduce((a, b) => a + b, 0);
+          $("topics").innerHTML =
+            `Total pesan broker <b>${tot.toLocaleString("id-ID")}</b> · Alert <b>${r.topics["processed.alert"] || 0}</b> · Lag DB <b>${lag}</b>`;
+          $("t1").textContent = f(r.thr.peak);
+          $("t2").textContent = f(r.thr.low);
+          $("t3").textContent = f((r.thr.peak + r.thr.low) / 2);
+          if (!l) return;
+          $("clock").textContent = l.ts + " UTC";
+          $("use").textContent = f(l.use);
+          $("puse").textContent = f(l.pred_use);
+          $("gen").textContent = f(l.gen);
+          $("pgen").textContent = f(l.pred_gen);
+          $("pnet").textContent = f(l.pred_use - l.pred_gen);
+          $("mode").textContent = MODE[l.mode];
+          $("mode").className = "chip lg " + l.mode;
+          const x = h.map((e) => e.ts.slice(5, 13));
+          c1.data.labels = c2.data.labels = x;
+          [
+            (l) => l.use,
+            (l) => l.pred_use,
+            (l) => l.gen,
+            (l) => l.pred_gen,
+          ].forEach((fn, i) => (c1.data.datasets[i].data = h.map(fn)));
+          c2.data.datasets[0].data = h.map((e) => e.grid_raw);
+          c2.data.datasets[1].data = h.map((e) => e.grid);
+          c1.update();
+          c2.update();
+          const s = r.state;
+          $("soc").textContent = f(s.battery_soc_kwh);
+          $("socbar").style.width = (s.battery_soc_kwh / 5) * 100 + "%";
+          $("bkw").textContent =
+            s.battery_kw > 0.01
+              ? "Mengisi " + f(s.battery_kw) + " kW"
+              : s.battery_kw < -0.01
+                ? "Menyuplai rumah " + f(-s.battery_kw) + " kW"
+                : "Idle";
+          $("relay").textContent = s.relay_deferrable;
+          $("relay").className =
+            "chip " + (s.relay_deferrable == "ON" ? "on" : "off");
+          $("led").textContent = s.alert_led;
+          $("led").className = "chip " + (s.alert_led == "OK" ? "ok" : "warn");
+          const ul = $("al"),
+            st = ul.scrollTop;
+          $("alcount").textContent = "(" + r.alerts.length + ")";
+          ul.innerHTML = r.alerts.length
+            ? r.alerts
+                .map(
+                  (a) =>
+                    `<li><span>${a.ts.slice(5, 16)} · ${a.type}</span><b>${a.residual > 0 ? "+" : ""}${a.residual.toFixed(2)} kW</b></li>`,
+                )
+                .join("")
+            : '<li class="mut">Belum ada</li>';
+          ul.scrollTop = st;
+        } catch (e) {}
+      }
+      setInterval(tick, 1000);
+      tick();
+    </script>
+  </body>
+</html>

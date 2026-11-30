@@ -1,0 +1,15 @@
+skenario,model,R2_default,R2_tuned,R2_siang_tuned,RMSE_tuned,MAE_tuned
+A2 Cuaca+Waktu+Surya,Ridge,0.5098,0.4931,0.3252,0.0691,0.0472
+A2 Cuaca+Waktu+Surya,RandomForest,0.4845,0.5447,0.3381,0.0655,0.0321
+A2 Cuaca+Waktu+Surya,ExtraTrees,0.4865,0.568,0.3719,0.0638,0.0326
+A2 Cuaca+Waktu+Surya,HistGB,0.4245,0.5063,0.288,0.0682,0.0368
+A2 Cuaca+Waktu+Surya,XGBoost,0.5073,0.527,0.3132,0.0668,0.0336
+A2 Cuaca+Waktu+Surya,LightGBM,0.4264,0.5196,0.3033,0.0673,0.0345
+A2 Cuaca+Waktu+Surya,MLP (DL),-0.4833,0.5179,0.3025,0.0674,0.036
+A3 A2+Lag generasi,Ridge,0.8512,0.8473,0.7913,0.0379,0.0224
+A3 A2+Lag generasi,RandomForest,0.8852,0.8899,0.8399,0.0322,0.014
+A3 A2+Lag generasi,ExtraTrees,0.8895,0.8964,0.8494,0.0312,0.0139
+A3 A2+Lag generasi,HistGB,0.8865,0.8965,0.8498,0.0312,0.0139
+A3 A2+Lag generasi,XGBoost,0.887,0.8708,0.8161,0.0349,0.0173
+A3 A2+Lag generasi,LightGBM,0.882,0.895,0.8476,0.0315,0.0137
+A3 A2+Lag generasi,MLP (DL),0.6185,0.8819,0.8317,0.0334,0.0169
