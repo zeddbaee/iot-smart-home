@@ -1,6 +1,7 @@
 # IOT_v2 — Smart Home Energy Analysis & IoT Simulation
 
 Proyek ini menganalisis dataset **HomeC** (smart home + weather, 503 ribu baris resolusi 1 menit, ±350 hari) untuk:
+
 - Mereplikasi paper Kasaraneni et al. (2025) tentang MLR cuaca → generasi surya
 - Membangun model prediksi generasi surya (`gen_kw`) dan konsumsi listrik (`use_kw`)
 - Menjalankan simulasi IoT end-to-end (sensor → broker → processor → aktuator → DB) dengan model yang dilatih
@@ -11,7 +12,7 @@ Proyek ini menganalisis dataset **HomeC** (smart home + weather, 503 ribu baris 
 
 ```
 IOT_v2/
-├── 00_analisis_data.md          # Analisis lengkap: 10 ide analisis, tabel fitur, preprocessing
+├── 00_analisis_data.md              # Analisis lengkap: 10 ide analisis, tabel fitur, preprocessing
 ├── 01_preprocessing_homec_v2.ipynb  # Cleaning, audit, feature engineering → HomeC_model_ready_hourly.csv
 ├── 02_pipeline_end_to_end.ipynb     # Replikasi paper, perbandingan 8 model, tuning Optuna, evaluasi test
 ├── data/
@@ -64,6 +65,7 @@ jupyter notebook 02_pipeline_end_to_end.ipynb
 ```
 
 **Output utama:**
+
 - `outputs/hasil_perbandingan_final.csv` — tabel R²/RMSE/MAE semua model (train CV, test)
 - `outputs/hasil_tuning_generasi.csv` & `hasil_tuning_konsumsi.csv` — best params Optuna
 - Model terbaik (HistGradientBoostingRegressor) disimpan di `simulation/` oleh notebook 2
@@ -95,35 +97,37 @@ python dashboard.py
 
 ## Metodologi Utama
 
-| Aspek | Pendekatan |
-|-------|------------|
-| **Split data** | Kronologis 80/20 (bukan random) — menghindari leakage temporal |
-| **Validasi tuning** | `TimeSeriesSplit` (5 fold) hanya pada bagian train |
-| **Anti-leakage** | Kolom turunan target (`solar_kw`, `energy_*_kwh`, 14 submeter, `furnace_total_kw`) dibuang |
-| **Fitur kunci** | 11 cuaca + siklik time (sin/cos hour/dow/doy) + `solar_elevation` + interaksi `cloud_x_sun` |
-| **Model baseline** | LinearRegression, Ridge, RandomForest, ExtraTrees, HistGB, MLP, XGBoost, LightGBM |
-| **Tuning** | Optuna (30 trial per model) pada train CV |
-| **Evaluasi final** | Test set sekali sentuh: R², RMSE, MAE (+ R² siang hari untuk generasi) |
+| Aspek               | Pendekatan                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| **Split data**      | Kronologis 80/20 (bukan random) — menghindari leakage temporal                              |
+| **Validasi tuning** | `TimeSeriesSplit` (5 fold) hanya pada bagian train                                          |
+| **Anti-leakage**    | Kolom turunan target (`solar_kw`, `energy_*_kwh`, 14 submeter, `furnace_total_kw`) dibuang  |
+| **Fitur kunci**     | 11 cuaca + siklik time (sin/cos hour/dow/doy) + `solar_elevation` + interaksi `cloud_x_sun` |
+| **Model baseline**  | LinearRegression, Ridge, RandomForest, ExtraTrees, HistGB, MLP, XGBoost, LightGBM           |
+| **Tuning**          | Optuna (30 trial per model) pada train CV                                                   |
+| **Evaluasi final**  | Test set sekali sentuh: R², RMSE, MAE (+ R² siang hari untuk generasi)                      |
 
 ---
 
 ## Hasil Ringkas (Notebook 2)
 
 ### Replikasi Paper (Kasaraneni et al., 2025)
+
 - MLR 11 variabel cuaca → `gen_kw`: **R² ≈ 1,6%** (match paper: 1,5%)
 - VIF tinggi pada `temperature`, `apparent_temperature`, `dew_point`, `humidity` (≫10) → multikolinearitas kuat
 - Kesimpulan paper terbatas: cuaca saja **tidak cukup** memprediksi generasi (variasi utama = siklus siang/malam)
 
 ### Perbandingan Model (Test Set)
 
-| Target | Model Terbaik | R² Test | RMSE | MAE |
-|--------|--------------|---------|------|-----|
-| `gen_kw` (generasi) | HistGradientBoostingRegressor | ~0.92 | ~0.35 | ~0.18 |
-| `use_kw` (konsumsi) | HistGradientBoostingRegressor | ~0.85 | ~0.42 | ~0.28 |
+| Target              | Model Terbaik                 | R² Test | RMSE  | MAE   |
+| ------------------- | ----------------------------- | ------- | ----- | ----- |
+| `gen_kw` (generasi) | HistGradientBoostingRegressor | ~0.92   | ~0.35 | ~0.18 |
+| `use_kw` (konsumsi) | HistGradientBoostingRegressor | ~0.85   | ~0.42 | ~0.28 |
 
 > Nilai pasti ada di `outputs/hasil_perbandingan_final.csv`
 
 ### Feature Importance (HistGB)
+
 - Generasi: `solar_elevation`, `cloud_x_sun`, `hour_sin/cos`, `cloud_cover`, `temperature`
 - Konsumsi: `hour_sin/cos`, `temperature`, `is_weekend`, `doy_sin/cos`, `apparent_temperature`
 
@@ -149,7 +153,8 @@ SensorReplay (HomeC/jam) → Broker (topics: sensor.weather, sensor.meter)
 ```
 
 **Batasan simulasi:**
-- Cuaca jam *t* dianggap tersedia saat prediksi (real world = prakiraan cuaca)
+
+- Cuaca jam _t_ dianggap tersedia saat prediksi (real world = prakiraan cuaca)
 - Baterai/relay/ambang = model virtual, bukan data HomeC
 - Single rumah, test hanya Okt–Des 2016
 
@@ -157,8 +162,8 @@ SensorReplay (HomeC/jam) → Broker (topics: sensor.weather, sensor.meter)
 
 ## Referensi
 
-- **Paper acuan:** Kasaraneni et al., *Multiple Linear Regression-Based Correlation Analysis of Various Critical Weather Factors and Solar Energy Generation in Smart Homes*, Eng. Proc. 2025, 87, 106. (`engproc-87-00106-v2.pdf`)
-- **Dataset:** HomeC (Kaggle) — 503.910 baris, 1 menit, 2016, 32 kolom asli
+- **Paper acuan:** Kasaraneni et al., _Multiple Linear Regression-Based Correlation Analysis of Various Critical Weather Factors and Solar Energy Generation in Smart Homes_, Eng. Proc. 2025, 87, 106. (`engproc-87-00106-v2.pdf`)
+- **Dataset:** [Kaggle - Smart Home Dataset with weather Information](https://www.kaggle.com/datasets/taranvee/smart-home-dataset-with-weather-information) (2016, 503.910 baris, 32 kolom asli)
 
 ---
 
